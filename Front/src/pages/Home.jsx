@@ -1,206 +1,57 @@
-import React, { useEffect, useState } from "react";
-import styled from "styled-components";
-import parsePrice from "../functions/parsePrice";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import parsePrice from "../functions/parsePrice";
 import { useStore } from "../store/cart.store";
+import { getCategorias, getProductos } from "../data/productos";
 
-const TarjetasContainer = styled.div`
-  .box-1 {
-    grid-area: "a";
-  }
-  .box-2 {
-    grid-area: "b";
-  }
-  .box-3 {
-    grid-area: "c";
-  }
-
-  .caja-filtro {
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    background-color: #292728;
-    & h3 {
-      font-family: "Roboto", "Times New Roman", serif;
-      font-size: 30px;
-      color: #ffffff;
-      padding-bottom: 20px;
-    }
-    & select {
-      color: #000;
-      height: 50px;
-      border-color: #000;
-      box-shadow: 3px 3px 10px black;
-      padding: 0.5rem 1rem;
-      background-color: #4a4e51;
-      padding-bottom: 10px;
-    }
-  }
-
-  h3 {
-    text-align: center;
-    font-size: medium;
-  }
-
-  .products-backgound {
-    background-color: #292728;
-  }
-
-  .productos {
-    padding-top: 10px;
-    padding-left: 10px;
-    font-family: "Roboto", "Times New Roman", serif;
-    font-size: 50px;
-    color: #ffffff;
-    display: flex;
-    flex-wrap: wrap;
-  }
-
-  .ver-todo {
-    font-family: Cambria, Cochin, Georgia, Times, "Times New Roman", serif;
-    color: #6fa7e3;
-    text-decoration: none;
-    font-size: 27px;
-    display: flex;
-    padding-top: 22px;
-    padding-left: 10px;
-  }
-
-  .productos-container {
-    color: white;
-    background-color: #292728;
-    display: flex;
-    max-width: 600px;
-    padding-top: 10px;
-    flex-wrap: wrap;
-    max-width: 3000px;
-    display: flex;
-    gap: 20px;
-    justify-content: center;
-    margin: auto;
-  }
-
-  .tarjetas_container {
-    max-width: 600px;
-    padding-top: 10px;
-    flex-wrap: wrap;
-    max-width: 3000px;
-    display: flex;
-    gap: 20px;
-    justify-content: center;
-    margin: auto;
-    grid-template-areas:
-      "a a a a a"
-      "a a a a a"
-      "b b b b b"
-      "b b b b b"
-      "c c c c c";
-  }
-
-  .tarjeta,
-  .tarjeta1 {
-    background-color: #3d3b3c;
-    width: 350px;
-    padding: 1rem;
-  }
-
-  .tarjetas_container2 {
-    padding-top: 10px;
-    flex-wrap: wrap;
-    max-width: 3000px;
-    display: flex;
-    gap: 20px;
-    justify-content: center;
-    margin: auto;
-  }
-
-  section {
-    max-width: 600px;
-    width: 90%;
-    display: flex;
-    flex-direction: row-reverse;
-    padding-left: 45px;
-    padding-top: 10px;
-    max-width: 3000px;
-    gap: 20px;
-    justify-content: center;
-    margin: auto;
-  }
-  p {
-    margin-bottom: 40px;
-    font-size: 18px;
-    color: white;
-    font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS",
-      sans-serif;
-    font-weight: 1000;
-  }
-  .tarjeta,
-  .tarjeta1 {
-    font-family: "Roboto", "Times New Roman", serif;
-    width: 350px;
-    box-shadow: 3px 3px 10px black;
-    padding: 1rem;
-    & h3 {
-      font-weight: 900;
-      font-size: 1.5rem;
-    }
-    & p {
-      padding-top: 10px;
-      font-weight: 900;
-      font-size: 1.5rem;
-      text-align: center;
-    }
-    & button {
-      margin-bottom: 10px;
-      padding: 0.5rem 1rem;
-      background-color: #007bff;
-      color: white;
-      box-shadow: 3px 3px 10px black;
-    }
-  }
-  .img {
-    width: 100%;
-    border-radius: 15%;
-  }
-  .botones {
-    display: flex;
-    justify-content: space-around;
-  }
-
-  h3 {
-    padding-left: 10px;
-  }
-`;
+const Select = ({ label, id, children, onChange }) => (
+  <label htmlFor={id} className="flex flex-col gap-1.5 text-xs font-medium text-texto/75">
+    {label}
+    <span className="relative">
+      <select
+        id={id}
+        name={id}
+        onChange={onChange}
+        className="field cursor-pointer appearance-none rounded-full py-2.5 pr-10 text-sm sm:min-w-52"
+      >
+        {children}
+      </select>
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute right-4 top-1/2 size-3.5 -translate-y-1/2 text-texto"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+      >
+        <path d="m6 9 6 6 6-6" />
+      </svg>
+    </span>
+  </label>
+);
 
 const Home = () => {
   const navigate = useNavigate();
-  function handleClick() {
-    navigate("/detailproduct");
-  }
 
   const [products, setProducts] = useState([]);
   const [productosFiltrados, setProductosFiltrados] = useState([]);
   const [categorias, setCategorias] = useState([]);
   const [categoriaSeleccionada, setCategoriaseleccionada] = useState("0");
   const [precioSeleccionado, setPrecioSeleccionado] = useState("0");
+  const [loading, setLoading] = useState(true);
   const searchTerm = useStore((state) => state.searchTerm);
 
-  const filteredProducts = products.filter((product) =>
-    product.product_name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-
   async function initialProducts() {
-    await fetch("http://localhost:3000/products/")
-      .then((res) => res.json())
-      .then((res) => setProducts(res.data))
-      .catch((res) => console.log(res));
+    await getProductos()
+      .then(setProducts)
+      .catch((err) => console.log(err))
+      .finally(() => setLoading(false));
   }
 
   async function initialCategorias() {
-    await fetch("http://localhost:3000/categorias/")
-      .then((res) => res.json())
-      .then((res) => setCategorias(res.data))
-      .catch((res) => console.log(res));
+    await getCategorias()
+      .then(setCategorias)
+      .catch((err) => console.log(err));
   }
 
   useEffect(() => {
@@ -236,68 +87,84 @@ const Home = () => {
     setProductosFiltrados(filteredProducts);
   }, [searchTerm]);
 
-  const handleChangeCategoria = (event) => {
-    setCategoriaseleccionada(event.target.value);
-  };
-
-  const handleChangePrecio = (event) => {
-    setPrecioSeleccionado(event.target.value);
-  };
-
   return (
-    <TarjetasContainer>
-      <div className="products-backgound">
-        <h2 className="productos">Productos:</h2>
-      </div>
-      <div className="caja-filtro">
-        <h3>
-          Filtrar Por Categorias:{" "}
-          <select
-            name="categorias"
-            id="category"
-            onChange={handleChangeCategoria}
+    <section id="productos" className="mx-auto max-w-6xl scroll-mt-20 px-4 pt-16 sm:px-6">
+      <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p className="eyebrow">Catálogo</p>
+          <h2 className="mt-3 text-4xl font-extrabold tracking-tight text-texto sm:text-5xl">
+            Productos <span className="font-serif font-normal italic">destacados.</span>
+          </h2>
+        </div>
+        <div className="flex flex-col gap-4 sm:flex-row">
+          <Select
+            label="Categoría"
+            id="categorias"
+            onChange={(e) => setCategoriaseleccionada(e.target.value)}
           >
-            <option value="0">Ver Todas</option>
+            <option value="0">Ver todas</option>
             {categorias.map((categoria) => (
               <option key={categoria.id_category} value={categoria.id_category}>
                 {categoria.name}
               </option>
             ))}
-          </select>
-        </h3>
-        <h3>
-          Filtrar Por Precio:{" "}
-          <select name="precios" id="price" onChange={handleChangePrecio}>
-            <option value="0">Ver Todos</option>
-            <option value="0-50">0 - 50</option>
-            <option value="5-900">50 - 900</option>
-            <option value="200000-400000">200000 - 400000</option>
-          </select>
-        </h3>
+          </Select>
+          <Select
+            label="Precio"
+            id="precios"
+            onChange={(e) => setPrecioSeleccionado(e.target.value)}
+          >
+            <option value="0">Ver todos</option>
+            <option value="0-150000">Hasta $ 150.000</option>
+            <option value="150000-500000">$ 150.000 – $ 500.000</option>
+            <option value="500000-99999999">Más de $ 500.000</option>
+          </Select>
+        </div>
       </div>
-      <div className="productos-container">
+
+      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {productosFiltrados.length ? (
-          productosFiltrados.map((p) => {
-            return (
-              <div className="tarjeta box-1" key={p.product_name}>
-                <img className="img" src={p.image} alt="Perfil 1" />
-                <h3>{p.product_name}</h3>
-                <p className="precio">$ {parsePrice(p.price)}</p>
-                <div className="botones">
+          productosFiltrados.map((p) => (
+            <article
+              key={p.product_name}
+              className="card group flex flex-col p-3 transition hover:border-texto/25"
+            >
+              <div className="dot-grid relative grid aspect-[4/3] place-items-center overflow-hidden rounded-2xl bg-texto/5">
+                <img
+                  src={p.image}
+                  alt={p.product_name}
+                  className="h-full w-full object-contain p-4 transition duration-500 group-hover:scale-105"
+                />
+              </div>
+              <div className="flex flex-1 flex-col px-3 pb-3 pt-5">
+                <h3 className="text-lg font-semibold leading-snug text-texto">
+                  {p.product_name}
+                </h3>
+                <div className="mt-auto flex items-center justify-between gap-3 pt-5">
+                  <p className="text-xl font-bold tabular-nums text-texto">
+                    $ {parsePrice(p.price)}
+                  </p>
                   <button
                     onClick={() => navigate(`/detailproduct/${p.product_id}`)}
+                    className="btn-ghost px-5 py-2"
                   >
                     Ver
                   </button>
                 </div>
               </div>
-            );
-          })
+            </article>
+          ))
         ) : (
-          <p>loading</p>
+          <p className="col-span-full py-20 text-center text-texto/75">
+            {loading
+              ? "Cargando productos…"
+              : products.length
+              ? "No hay productos que coincidan con los filtros."
+              : "No se pudieron cargar los productos."}
+          </p>
         )}
       </div>
-    </TarjetasContainer>
+    </section>
   );
 };
 

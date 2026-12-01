@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+/*
+  Paleta "Producto nocturno" — regla 60 · 30 · 10
+  Tokens semánticos: en modo claro se invierten fondo y texto,
+  así los componentes no cambian (bg-fondo, text-texto, bg-acento…).
+*/
+@theme {
+  --color-fondo: #262a33;        /* 60% — Ink Heather */
+  --color-texto: #cdc8bc;        /* 30% — Putty Grey */
+  --color-acento: #ffe014;       /* 10% — Canary Flash */
+  --color-sobre-acento: #262a33; /* texto encima del amarillo (siempre oscuro) */
+  --color-destacado: #ffe014;    /* acento usado como texto chico (eyebrow, foco) */
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+}
+
+/* Modo claro: fondo masilla aclarado con blanco, texto Ink Heather.
+   El amarillo como texto no se lee sobre claro, así que ahí "destacado" pasa a oscuro. */
+:root[data-theme="light"] {
+  --color-fondo: #f1efea;
+  --color-texto: #262a33;
+  --color-destacado: #262a33;
+  color-scheme: light;
+}
+
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-fondo text-texto font-sans antialiased transition-colors duration-300;
+  }
+  ::selection {
+    @apply bg-acento text-sobre-acento;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-destacado;
+  }
+}
+
+@layer components {
+  /* Botón principal: pill amarillo con texto oscuro (acento, usar poco) */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-acento px-6 py-2.5
+      text-sm font-semibold text-sobre-acento transition hover:brightness-95 active:scale-[0.98]
+      disabled:opacity-50 cursor-pointer light:ring-1 light:ring-texto/10;
+  }
+  /* Botón secundario: pill con borde */
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-texto/30 px-6 py-2.5
+      text-sm font-medium text-texto transition hover:border-texto/60 hover:bg-texto/5 cursor-pointer;
+  }
+  .chip-new {
+    @apply inline-block rounded-full bg-acento px-2.5 py-0.5 text-xs font-semibold text-sobre-acento;
+  }
+  .field {
+    @apply w-full rounded-xl border border-texto/20 bg-fondo px-4 py-3 text-texto
+      placeholder:text-texto/70 outline-none transition focus:border-texto/60;
+  }
+  .card {
+    @apply rounded-3xl border border-texto/10 bg-texto/[0.03]
+      shadow-[0_20px_60px_-20px_rgb(0_0_0/0.6)] light:bg-white/60 light:shadow-[0_20px_50px_-25px_rgb(0_0_0/0.18)];
+  }
+  /* Grilla de puntitos decorativa */
+  .dot-grid {
+    background-image: radial-gradient(
+      color-mix(in oklab, var(--color-texto) 14%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 22px 22px;
+  }
+  /* Etiqueta chica sobre los títulos, con puntito amarillo */
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-destacado
+      before:size-1.5 before:rounded-full before:bg-acento before:content-[''];
+  }
+}

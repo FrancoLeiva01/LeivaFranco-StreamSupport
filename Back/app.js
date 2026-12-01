@@ -2,18 +2,14 @@ const express = require("express");
 const cors = require("cors");
 const app = express();
 const PORT = 3000;
-const productRouter = require("./routes/productsRoutes");
-const categoryRouter = require("./routes/categoryRoutes");
 
 app.use(express.json());
 app.use(cors());
 
+// Productos y categorías ahora están hardcodeados en Front/src/data/productos.ts
+// (después se migran a PocketBase).
 app.use("/usuarios", require("./routes/userRoutes"));
 
-app.use("/products", productRouter);
-
-app.use("/categorias", categoryRouter);
-
 app.listen(PORT, () => {
-  console.log("server running");
+  console.log("server running on port " + PORT);
 });

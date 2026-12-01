@@ -1,6 +1,5 @@
 import React from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
-import Footer from "./components/footer";
 import Cart from "./pages/Cart";
 import ConfirmBuy from "./pages/ConfirmBuy";
 

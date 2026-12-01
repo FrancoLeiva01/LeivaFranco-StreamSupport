@@ -1,161 +1,77 @@
-import React from "react";
-import { useNavigate } from "react-router-dom";
-import styled from "styled-components";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuthStore } from "../store/auth.store";
 import { useStore } from "../store/cart.store";
-
-const NavContainer = styled.nav`
-header {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-  
-  .head {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 63px;
-    background-color: #0075f2;
-    z-index: 100;
-  }
-  
-  .navbar {
-    display: flex;
-    margin-right: 10px;
-    justify-content: space-between;
-  }
-  
-  .logo {
-    margin-left: 30px;
-    font-family: "Roboto", "Times New Roman", serif;
-  }
-  
-  .logo a {
-    font-family: "Courier New", Courier, monospace;
-    text-decoration: none;
-    color: white;
-    text-transform: uppercase;
-    font-size: 20px;
-    cursor: pointer;
-  }
-  
-  .navbar a {
-    display: block;
-    margin: 5px;
-    padding: 23px 20px;
-    color: white;
-    text-decoration: none;
-    text-transform: uppercase;
-    font-size: 20px;
-    cursor: pointer;
-  }
-  .navbar a:hover {
-    background-color: gray;
-  }
-  
-  .header {
-    width: 100%;
-    background-color: white;
-    background: url(../img/escritorio.jpg) no-repeat center;
-    background-size: cover;
-  }
-
-  .barra-nav {
-    height: 40px;
-    min-width: 400px;
-    padding: 10px;
-    margin: 10px;
-    display: flex;
-  }
-  
-  .barra {
-    padding-left: 10px;
-    width: 100%;
-  }
-
-  @media (max-width: 768px) {
-    /* .barra {
-      width: 554px;
-
-    } */
-    .head {
-      flex-direction: column;
-      padding: 20px 0;
-    }
-  
-    .navbar {
-      flex-direction: column;
-      margin: 0;
-    }
-  
-    .header {
-      width: 100%;
-    }
-
-    @media (min-width: 1024px) {
-        .barra-nav {
-          min-width: 600px;
-        }
-      
-`;
+import ThemeToggle from "./ThemeToggle";
 
 function Navbar() {
   const isAuth = useAuthStore((state) => state.isAuth);
   const logout = useAuthStore((state) => state.logout);
   const setSearchTerm = useStore((state) => state.setSearchTerm);
+  const cartCount = useStore((state) =>
+    state.productsCart.reduce((acc, p) => acc + p.quantity, 0)
+  );
   const navigate = useNavigate();
 
-  function handleClick() {
-    navigate("/cart");
-
-    function handleClick() {
-      navigate("/register");
-    }
-  }
-  const handleSearchChange = (event) => {
-    setSearchTerm(event.target.value);
-  };
   return (
-    <NavContainer>
-      <div className="head">
-        <div className="logo">
-          <a onClick={() => navigate("/")}>Stream Support</a>
-        </div>
+    <header className="sticky top-0 z-50 border-b border-texto/10 bg-fondo/85 backdrop-blur-md">
+      <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
+        <Link to="/" className="text-sm font-bold uppercase tracking-[0.18em] text-texto">
+          Stream
+          <span className="font-serif text-lg font-normal normal-case italic tracking-normal">
+            {" "}Support
+          </span>
+        </Link>
 
-        <nav className="navbar">
+        {isAuth && (
+          <div className="order-last w-full sm:order-0 sm:ml-auto sm:w-72">
+            <label htmlFor="site-search" className="sr-only">
+              Buscar productos
+            </label>
+            <input
+              className="field rounded-full py-2 text-sm"
+              type="search"
+              id="site-search"
+              name="buscador"
+              placeholder="Buscar…"
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+        )}
+
+        <div className="ml-auto flex items-center gap-2 sm:ml-0">
+          <ThemeToggle />
           {isAuth && (
-            <div className="barra-nav">
-              <input
-                className="barra"
-                type="search"
-                id="site-search"
-                name="buscador"
-                placeholder="Buscar..."
-                onChange={handleSearchChange}
-              />
-
-              {/* <button>Buscar</button> */}
-            </div>
+            <button
+              onClick={() => navigate("/cart")}
+              className="flex items-center rounded-full px-4 py-2 text-sm font-medium text-texto/80 transition hover:text-texto cursor-pointer"
+            >
+              Carrito
+              {cartCount > 0 && (
+                <span className="ml-1.5 inline-grid h-5 min-w-5 place-items-center rounded-full bg-texto px-1 text-xs font-semibold text-fondo">
+                  {cartCount}
+                </span>
+              )}
+            </button>
           )}
-          {isAuth && <a onClick={handleClick}>Carrito</a>}
 
           {!isAuth ? (
-            <a onClick={() => navigate("/login")}>Acceder</a>
+            <button onClick={() => navigate("/login")} className="btn-primary py-2">
+              Acceder
+            </button>
           ) : (
-            <a
+            <button
               onClick={() => {
                 logout();
                 navigate("/login");
               }}
+              className="btn-ghost py-2"
             >
-              Logout
-            </a>
+              Salir
+            </button>
           )}
-        </nav>
-      </div>
-    </NavContainer>
+        </div>
+      </nav>
+    </header>
   );
 }
 

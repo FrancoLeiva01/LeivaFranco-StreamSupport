@@ -1,213 +1,7 @@
-import React, { useEffect, useState } from "react";
-import styled from "styled-components";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { useStore } from "../store/cart.store";
 import parsePrice from "../functions/parsePrice";
-import { useNavigate } from "react-router-dom";
-
-const ContainerCart = styled.section`
-  .carritoVacio {
-    height: 100px;
-    display: flex;
-    flex-direction: column;
-    text-align: center;
-    align-content: stretch;
-    justify-content: space-around;
-    font-family: "Roboto";
-    color: cornflowerblue;
-    font-weight: 900;
-    font-size: -webkit-xxx-large;
-    background-color: #292728;
-  }
-
-  section .container-cart {
-    background-color: #292728;
-    min-width: 750px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding-top: 1.5rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  div .container-cart2 {
-    background-color: #292728;
-    padding-top: 2rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .tarjeta-cart {
-    max-width: 1200px;
-    width: 90%;
-    height: 350px;
-    background-color: #3d3b3c;
-    border: 2px solid black;
-    padding: 20px;
-    margin-bottom: 20px;
-    border-radius: 10px;
-    box-shadow: 0 5px 4px rgba(0, 0, 0, 0.5);
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  .tarjeta-cart img {
-    width: 300px;
-    height: 250px;
-  }
-
-  .detalles-product {
-    display: flex;
-    font-size: 27px;
-  }
-
-  .detalles-cart {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-left: 20px;
-  }
-
-  .detalles-cart ul {
-    display: flex;
-    list-style: none;
-  }
-
-  h3 {
-    margin-bottom: 20px;
-    font-weight: 1rem;
-  }
-
-  .detalles-cart ul li {
-    margin: 0 2px;
-  }
-
-  .detalles-cart ul li a {
-    color: rgb(193, 201, 207);
-    font-size: 18px;
-    text-transform: capitalize;
-    padding: 2px 18px;
-  }
-
-  .detalles-cart p {
-    margin-bottom: 20px;
-    margin-top: 30px;
-  }
-
-  .tarjeta-cart {
-    display: flex;
-    flex-direction: column;
-    max-width: 800px;
-    width: 90%;
-    height: 250px;
-    background-color: #3d3b3c;
-    padding: 20px;
-    margin-bottom: 20px;
-    border-radius: 10px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
-    gap: 1rem;
-  }
-
-  .resumen-cart {
-    font-size: 20px;
-    display: flex;
-    justify-content: space-between;
-  }
-
-  .resumen-cart2 {
-    color: rgb(67, 184, 67);
-    font-size: 20px;
-  }
-
-  .titulo-cart {
-    color: #0056b3;
-  }
-
-  .button-cart {
-    font-size: 20px;
-    margin-bottom: 10px;
-    padding: 1rem 5rem;
-    background-color: #007bff;
-    color: white;
-    box-shadow: 3px 3px 10px black;
-  }
-
-  .precio {
-    font-size: 40px;
-  }
-
-  .count-price {
-    padding-right: 5px;
-    display: flex;
-    flex-direction: row;
-    gap: 10rem;
-  }
-
-  form input {
-    width: 60px;
-    height: 30px;
-    border: 1px solid #c0c0c0;
-    border-radius: 5px;
-    font-size: 1rem;
-    text-align: center;
-  }
-
-  .count-price h4 {
-    font-size: 1.4rem;
-  }
-`;
-
-const ResumenCart = styled.div`
-  .resumen-cart {
-    font-size: 20px;
-    display: flex;
-    justify-content: space-between;
-  }
-
-  .resumen-cart2 {
-    color: rgb(67, 184, 67);
-    font-size: 20px;
-  }
-
-  .titulo-login {
-    color: #0056b3;
-  }
-
-  .button-cart {
-    font-size: 20px;
-    margin-bottom: 10px;
-    padding: 1rem 5rem;
-    background-color: #007bff;
-    color: white;
-    box-shadow: 3px 3px 10px black;
-  }
-
-  .precio {
-    font-size: 40px;
-  }
-
-  .count-price {
-    display: flex;
-    flex-direction: row;
-    gap: 10rem;
-  }
-
-  form input {
-    width: 60px;
-    height: 30px;
-    border: 1px solid #c0c0c0;
-    border-radius: 5px;
-    font-size: 1rem;
-    text-align: center;
-  }
-
-  .count-price h4 {
-    font-size: 1.4rem;
-  }
-`;
 
 const Cart = () => {
   const navigate = useNavigate();
@@ -228,10 +22,6 @@ const Cart = () => {
     setTotalPrice(price);
   }, [productFromCart]);
 
-  const handleClick = () => {
-    navigate("/confirm");
-  };
-
   const handleRemoveProduct = (productId) => {
     useStore.setState((state) => ({
       productsCart: state.productsCart.filter(
@@ -240,94 +30,91 @@ const Cart = () => {
     }));
   };
 
-  return (
-    <ContainerCart>
-      <section>
-        {productFromCart.length > 0 ? (
-          productFromCart.map((product) => (
-            <div className="container-cart" key={product.product_id}>
-              <div className="tarjeta-cart">
-                <div className="detalles-product">
-                  <img src={product.image} alt={product.product_name} />
-                  <div className="detalles-cart">
-                    <h3>{product.product_name}</h3>
-                    <ul>
-                      <li>
-                        <a
-                          href="#"
-                          onClick={() =>
-                            handleRemoveProduct(product.product_id)
-                          }
-                        >
-                          Eliminar Todo
-                        </a>
-                      </li>
-                    </ul>
-                    <div className="precio">
-                      <p>$ {parsePrice(product.price)}</p>
-                    </div>
-                    <div className="count-price">
-                      <form action="product-count">
-                        <label htmlFor="count">Cantidad: </label>
-                        <input
-                          type="number"
-                          name="count"
-                          min="1"
-                          max="10"
-                          value={product.quantity}
-                          onChange={(e) => {
-                            const newQuantity = parseInt(e.target.value);
-                            if (!isNaN(newQuantity)) {
-                              useStore.setState((state) => {
-                                const updatedProducts = state.productsCart.map(
-                                  (prod) => {
-                                    if (
-                                      prod.product_id === product.product_id
-                                    ) {
-                                      return { ...prod, quantity: newQuantity };
-                                    } else {
-                                      return prod;
-                                    }
-                                  }
-                                );
-                                return { productsCart: updatedProducts };
-                              });
-                            }
-                          }}
-                        />
-                      </form>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))
-        ) : (
-          <div className="carritoVacio">
-            <p>Carrito Vacio</p>
-          </div>
-        )}
+  const handleQuantity = (productId, value) => {
+    const newQuantity = parseInt(value);
+    if (isNaN(newQuantity)) return;
+    useStore.setState((state) => ({
+      productsCart: state.productsCart.map((prod) =>
+        prod.product_id === productId ? { ...prod, quantity: newQuantity } : prod
+      ),
+    }));
+  };
+
+  if (productFromCart.length === 0) {
+    return (
+      <section className="mx-auto flex max-w-xl flex-col items-center px-4 py-32 text-center">
+        <h1 className="text-4xl font-extrabold tracking-tight text-texto sm:text-5xl">
+          Tu carrito <span className="font-serif font-normal italic">está vacío.</span>
+        </h1>
+        <p className="mt-4 text-texto/75">Todavía no agregaste productos.</p>
+        <Link to="/" className="btn-primary mt-8">
+          Ver productos
+        </Link>
       </section>
-      {productFromCart.length > 0 && (
-        <ResumenCart>
-          <div className="container-cart2">
-            <div className="tarjeta-cart">
-              <h3 className="titulo-cart">Resumen de Compra</h3>
-              <div className="resumen-cart">
-                <p>Productos ({totalCount})</p>
-                <p>$ {parsePrice(totalPrice)}</p>
+    );
+  }
+
+  return (
+    <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      <h1 className="text-4xl font-extrabold tracking-tight text-texto sm:text-5xl">
+        Tu <span className="font-serif font-normal italic">carrito.</span>
+      </h1>
+
+      <div className="mt-10 grid items-start gap-6 lg:grid-cols-[1fr_360px]">
+        <ul className="space-y-4">
+          {productFromCart.map((product) => (
+            <li key={product.product_id} className="card flex flex-col gap-5 p-4 sm:flex-row sm:items-center">
+              <div className="dot-grid grid size-28 shrink-0 place-items-center overflow-hidden rounded-2xl bg-texto/5">
+                <img src={product.image} alt={product.product_name} className="h-full w-full object-contain p-2" />
               </div>
-              <div className="resumen-cart2">
-                <p>Envio Gratis</p>
+              <div className="flex-1">
+                <h3 className="text-lg font-semibold text-texto">{product.product_name}</h3>
+                <p className="mt-1 tabular-nums text-texto/80">$ {parsePrice(product.price)}</p>
+                <button
+                  onClick={() => handleRemoveProduct(product.product_id)}
+                  className="mt-2 text-sm text-texto/75 underline underline-offset-4 hover:text-texto cursor-pointer"
+                >
+                  Eliminar
+                </button>
               </div>
-              <button className="button-cart" onClick={handleClick}>
-                Comprar
-              </button>
+              <label className="flex items-center gap-3 text-sm text-texto/75">
+                Cantidad
+                <input
+                  type="number"
+                  name="count"
+                  min="1"
+                  max="10"
+                  value={product.quantity}
+                  onChange={(e) => handleQuantity(product.product_id, e.target.value)}
+                  className="field w-20 rounded-full py-2 text-center tabular-nums"
+                />
+              </label>
+            </li>
+          ))}
+        </ul>
+
+        <aside className="card p-6 lg:sticky lg:top-24">
+          <h2 className="text-lg font-semibold text-texto">Resumen de compra</h2>
+          <dl className="mt-6 space-y-3 text-sm">
+            <div className="flex justify-between text-texto/80">
+              <dt>Productos ({totalCount})</dt>
+              <dd className="tabular-nums">$ {parsePrice(totalPrice)}</dd>
             </div>
-          </div>
-        </ResumenCart>
-      )}
-    </ContainerCart>
+            <div className="flex justify-between text-texto/80">
+              <dt>Envío</dt>
+              <dd>Gratis</dd>
+            </div>
+            <div className="flex justify-between border-t border-texto/10 pt-4 text-lg font-bold text-texto">
+              <dt>Total</dt>
+              <dd className="tabular-nums">$ {parsePrice(totalPrice)}</dd>
+            </div>
+          </dl>
+          <button onClick={() => navigate("/confirm")} className="btn-primary mt-6 w-full py-3">
+            Comprar
+          </button>
+        </aside>
+      </div>
+    </section>
   );
 };
 
